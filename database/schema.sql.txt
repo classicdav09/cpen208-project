@@ -1,0 +1,369 @@
+CREATE SCHEMA IF NOT EXISTS school;
+CREATE TABLE school.students (
+    student_id VARCHAR(20) PRIMARY KEY,
+    full_name VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE,
+    phone VARCHAR(20),
+    programme VARCHAR(100) NOT NULL,
+    level INTEGER NOT NULL
+);
+CREATE TABLE school.lecturers (
+    lecturer_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE,
+    phone VARCHAR(20),
+    department VARCHAR(100) NOT NULL
+);
+CREATE TABLE school.teaching_assistants (
+    ta_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE,
+    phone VARCHAR(20)
+);
+CREATE TABLE school.courses (
+    course_id SERIAL PRIMARY KEY,
+    course_code VARCHAR(20) UNIQUE NOT NULL,
+    course_name VARCHAR(150) NOT NULL,
+    credit_hours INTEGER NOT NULL
+);
+CREATE TABLE school.student_fees (
+    fee_id SERIAL PRIMARY KEY,
+    student_id VARCHAR(20) NOT NULL,
+    fee_type VARCHAR(50) NOT NULL,
+    amount_due NUMERIC(12,2) NOT NULL,
+    academic_year VARCHAR(20) NOT NULL,
+    semester INTEGER NOT NULL,
+
+    CONSTRAINT fk_student_fee_student
+        FOREIGN KEY (student_id)
+        REFERENCES school.students(student_id),
+
+    CONSTRAINT chk_fee_amount
+        CHECK (amount_due >= 0),
+
+    CONSTRAINT chk_fee_semester
+        CHECK (semester IN (1, 2))
+);
+CREATE TABLE school.fee_payments (
+    payment_id SERIAL PRIMARY KEY,
+    student_id VARCHAR(20) NOT NULL,
+    amount NUMERIC(12,2) NOT NULL,
+    payment_date DATE NOT NULL,
+    payment_reference VARCHAR(50) UNIQUE NOT NULL,
+
+    CONSTRAINT fk_fee_payment_student
+        FOREIGN KEY (student_id)
+        REFERENCES school.students(student_id),
+
+    CONSTRAINT chk_payment_amount
+        CHECK (amount > 0)
+);
+CREATE TABLE school.course_enrollments (
+    enrollment_id SERIAL PRIMARY KEY,
+    student_id VARCHAR(20) NOT NULL,
+    course_id INTEGER NOT NULL,
+    semester INTEGER NOT NULL,
+    academic_year VARCHAR(20) NOT NULL,
+    enrollment_date DATE NOT NULL,
+
+    CONSTRAINT fk_enrollment_student
+        FOREIGN KEY (student_id)
+        REFERENCES school.students(student_id),
+
+    CONSTRAINT fk_enrollment_course
+        FOREIGN KEY (course_id)
+        REFERENCES school.courses(course_id),
+
+    CONSTRAINT uq_student_course_enrollment
+        UNIQUE (student_id, course_id, semester, academic_year),
+
+    CONSTRAINT chk_enrollment_semester
+        CHECK (semester IN (1, 2))
+);
+CREATE TABLE school.course_lecturers (
+    assignment_id SERIAL PRIMARY KEY,
+    lecturer_id INTEGER NOT NULL,
+    course_id INTEGER NOT NULL,
+    semester INTEGER NOT NULL,
+    academic_year VARCHAR(20) NOT NULL,
+
+    CONSTRAINT fk_course_lecturer_lecturer
+        FOREIGN KEY (lecturer_id)
+        REFERENCES school.lecturers(lecturer_id),
+
+    CONSTRAINT fk_course_lecturer_course
+        FOREIGN KEY (course_id)
+        REFERENCES school.courses(course_id),
+
+    CONSTRAINT uq_course_lecturer_assignment
+        UNIQUE (lecturer_id, course_id, semester, academic_year),
+
+    CONSTRAINT chk_course_lecturer_semester
+        CHECK (semester IN (1, 2))
+);
+CREATE TABLE school.lecturer_ta_assignments (
+    assignment_id SERIAL PRIMARY KEY,
+    lecturer_id INTEGER NOT NULL,
+    ta_id INTEGER NOT NULL,
+    course_id INTEGER NOT NULL,
+    semester INTEGER NOT NULL,
+    academic_year VARCHAR(20) NOT NULL,
+
+    CONSTRAINT fk_ta_assignment_lecturer
+        FOREIGN KEY (lecturer_id)
+        REFERENCES school.lecturers(lecturer_id),
+
+    CONSTRAINT fk_ta_assignment_ta
+        FOREIGN KEY (ta_id)
+        REFERENCES school.teaching_assistants(ta_id),
+
+    CONSTRAINT fk_ta_assignment_course
+        FOREIGN KEY (course_id)
+        REFERENCES school.courses(course_id),
+
+    CONSTRAINT uq_lecturer_ta_course
+        UNIQUE (lecturer_id, ta_id, course_id, semester, academic_year),
+
+    CONSTRAINT chk_ta_assignment_semester
+        CHECK (semester IN (1, 2))
+);
+INSERT INTO school.students
+    (student_id, full_name, email, programme, level)
+VALUES
+    ('22384451', 'Abu Neaquittae Golda', 'abung@cpen208.com', 'Computer Engineering', 200),
+    ('22357814', 'Adzasa Stephen Yaw', 'adzasasy@cpen208.com', 'Computer Engineering', 200),
+    ('22375367', 'Afia Beaa Osei-Safo', 'afiabos@cpen208.com', 'Computer Engineering', 200),
+    ('22397756', 'Agbemavi Ryan', 'agbemavir@cpen208.com', 'Computer Engineering', 200),
+    ('22369321', 'Agormeda Nathaniel Tetteh', 'agormedant@cpen208.com', 'Computer Engineering', 200),
+    ('22301848', 'Ahmad Mohammed Sahih Kayelgu', 'ahmadmsk@cpen208.com', 'Computer Engineering', 200),
+    ('22339520', 'Amprofi Yaa Obeng', 'amprofiyo@cpen208.com', 'Computer Engineering', 200),
+    ('22333597', 'Asante Esme Lilian', 'asanteel@cpen208.com', 'Computer Engineering', 200),
+    ('22268986', 'Asante Gabriel Kwaku', 'asantegk@cpen208.com', 'Computer Engineering', 200),
+    ('22381577', 'Botchway Daniel', 'botchwayd@cpen208.com', 'Computer Engineering', 200),
+    ('22315830', 'Brian Assibey-Yeboah', 'brianay@cpen208.com', 'Computer Engineering', 200),
+    ('22388189', 'Caleb Mensah', 'calebm@cpen208.com', 'Computer Engineering', 200),
+    ('22393520', 'Cyril Desmond Ofori', 'cyrildo@cpen208.com', 'Computer Engineering', 200),
+    ('22312110', 'David Kwame Odoi-Anim', 'davidkoa@cpen208.com', 'Computer Engineering', 200),
+    ('22300896', 'Doe Collins Kweku', 'doeck@cpen208.com', 'Computer Engineering', 200),
+    ('22397491', 'Douglas Kwaw Adjei', 'douglaska@cpen208.com', 'Computer Engineering', 200),
+    ('22387715', 'Dzidzor Apu Apawudza', 'dzidzoraa@cpen208.com', 'Computer Engineering', 200),
+    ('22382302', 'Edward Kakra Ankrah', 'edwardka@cpen208.com', 'Computer Engineering', 200),
+    ('22379061', 'Emmanuel Akotuah Osae', 'emmanuelao@cpen208.com', 'Computer Engineering', 200),
+    ('22368809', 'Emmanuel Dery', 'emmanueld@cpen208.com', 'Computer Engineering', 200),
+    ('22370498', 'Ethan Edric Kweku Nartey', 'ethanekn@cpen208.com', 'Computer Engineering', 200),
+    ('22382425', 'Gilbert Akwasi Sarkodie Yeboah', 'gilbertasy@cpen208.com', 'Computer Engineering', 200),
+    ('22396551', 'Jerrold Xornam Kyekye', 'jerroldxk@cpen208.com', 'Computer Engineering', 200),
+    ('22398562', 'Joseph Amankwah', 'josepha@cpen208.com', 'Computer Engineering', 200),
+    ('22398596', 'Joshua Appiah', 'joshuaa@cpen208.com', 'Computer Engineering', 200),
+    ('22385323', 'Jude Gyampoh Addo', 'judega@cpen208.com', 'Computer Engineering', 200),
+    ('22303421', 'Kemausuor Winambe Tetteh-Kumah', 'kemausuorwtk@cpen208.com', 'Computer Engineering', 200),
+    ('22407033', 'Kenzi Segbefia', 'kenzis@cpen208.com', 'Computer Engineering', 200),
+    ('22299189', 'Kessey Ntiako David', 'kesseynd@cpen208.com', 'Computer Engineering', 200),
+    ('22407837', 'Kingsley Caldicock Quartey', 'kingsleycq@cpen208.com', 'Computer Engineering', 200),
+    ('22412615', 'Kofi Boateng Oware-Tano', 'kofibot@cpen208.com', 'Computer Engineering', 200),
+    ('22411009', 'Kwaku Aninkorah Barimah', 'kwakuab@cpen208.com', 'Computer Engineering', 200),
+    ('22382547', 'Kwame Ayeh Obeng', 'kwameao@cpen208.com', 'Computer Engineering', 200),
+    ('22373317', 'Kwamena Kesse Quaicoe', 'kwamenakq@cpen208.com', 'Computer Engineering', 200),
+    ('22339058', 'Maame Abena Amihere Ahu', 'maameaaa@cpen208.com', 'Computer Engineering', 200),
+    ('22302628', 'Maame Araba Grant-Aidoo', 'maameaga@cpen208.com', 'Computer Engineering', 200),
+    ('22396566', 'Manford Kelvin Oppong', 'manfordko@cpen208.com', 'Computer Engineering', 200),
+    ('22325819', 'Nana Adwoa Dansowaah Odoom', 'nanaado@cpen208.com', 'Computer Engineering', 200),
+    ('22344703', 'Nana Anokye', 'nanaa@cpen208.com', 'Computer Engineering', 200),
+    ('22306910', 'Newlove Yeboaah Kwarfo', 'newloveyk@cpen208.com', 'Computer Engineering', 200),
+    ('22385472', 'Obeng Ernest Antwi', 'obengea@cpen208.com', 'Computer Engineering', 200),
+    ('22399214', 'Obeng Ruth', 'obengr@cpen208.com', 'Computer Engineering', 200),
+    ('22263126', 'Owusu Koranteng Yaw Poku', 'owusukyp@cpen208.com', 'Computer Engineering', 200),
+    ('22373463', 'Owusu Nana Boadiwaa', 'owusunb@cpen208.com', 'Computer Engineering', 200),
+    ('22381702', 'Paula Akosua Asiedua Frimpong', 'paulaaaf@cpen208.com', 'Computer Engineering', 200),
+    ('22387846', 'Quaicoo Emile', 'quaicooe@cpen208.com', 'Computer Engineering', 200),
+    ('22263922', 'Romel Alvin Nii Lartey Lartey', 'romelanll@cpen208.com', 'Computer Engineering', 200),
+    ('22401641', 'Sandra Naa Adaku Mettle', 'sandranam@cpen208.com', 'Computer Engineering', 200),
+    ('22403781', 'Sekyere Kofi Bempong', 'sekyerekb@cpen208.com', 'Computer Engineering', 200),
+    ('22304260', 'Tetteh Christian Edward Nii Mantey', 'tettehcenm@cpen208.com', 'Computer Engineering', 200),
+    ('22304013', 'Tietaah Sonnu', 'tietaahs@cpen208.com', 'Computer Engineering', 200),
+    ('22302188', 'Van Jerry Quansah', 'vanjq@cpen208.com', 'Computer Engineering', 200),
+    ('22299949', 'William Enchill', 'williame@cpen208.com', 'Computer Engineering', 200),
+    ('22415339', 'Kelvin Kwesi Saah', 'kelvinks@cpen208.com', 'Computer Engineering', 200),
+    ('22328334', 'Etsey Hannah Seyram', 'etseyhs@cpen208.com', 'Computer Engineering', 200),
+    ('22412982', 'Adu Mini', 'adum@cpen208.com', 'Computer Engineering', 200),
+    ('22321110', 'Gideon Nana Osei Amofa', 'gideonnoa@cpen208.com', 'Computer Engineering', 200),
+    ('22306021', 'Paul Badu Amponsah', 'paulba@cpen208.com', 'Computer Engineering', 200),
+    ('22385391', 'Najiib Abdul-Majeed Stephen', 'najiibams@cpen208.com', 'Computer Engineering', 200),
+    ('22394866', 'Joshua Kwame Asirifi', 'joshuaka@cpen208.com', 'Computer Engineering', 200),
+    ('22382601', 'Eklou Juliet', 'eklouj@cpen208.com', 'Computer Engineering', 200),
+    ('22271867', 'DeAndra Rebecca Ayebo', 'deand-rar@cpen208.com', 'Computer Engineering', 200),
+    ('22418189', 'Masud Nasir', 'mas''udn@cpen208.com', 'Computer Engineering', 200),
+    ('22407018', 'Daniel Dwomoh Frimpong', 'danieldf@cpen208.com', 'Computer Engineering', 200),
+    ('22376708', 'Adjei Priscilla', 'adjeip@cpen208.com', 'Computer Engineering', 200),
+    ('22377537', 'Reuben Adomako', 'reubena@cpen208.com', 'Computer Engineering', 200),
+    ('22400543', 'Ocansey Frederick', 'ocansef@cpen208.com', 'Computer Engineering', 200),
+    ('22402666', 'Dogbatse Darlington', 'dogbatsed@cpen208.com', 'Computer Engineering', 200),
+    ('22416112', 'Troy Thomas', 'troyt@cpen208.com', 'Computer Engineering', 200),
+    ('22395074', 'Lydia Tiwaah', 'lydiat@cpen208.com', 'Computer Engineering', 200);
+INSERT INTO school.courses
+    (course_code, course_name, credit_hours)
+VALUES
+    ('CPEN 208', ' Software Engineering', 3),
+    ('CBAS 202', 'Academic Writing 2', 3),
+    ('CPEN 204', 'Data Structures And Algorithms', 3),
+    ('CPEN 206', 'Linear Circuits ', 3),
+    ('SENG  202', 'Differential Equation', 4),
+    ('CPEN  212', 'Data Communication', 2),
+    ('CPEN 210', 'Computer Design System', 3);
+	
+	INSERT INTO school.lecturers
+    (full_name, email, phone, department)
+VALUES
+    ('Dr. John  Osei', 'john.os@cpen208.com', '0200000001', 'Computer Engineering'),
+    ('Dr. Linda Owusu', 'linda.owusu@cpen208.com', '0200000002', 'Computer Engineering'),
+    ('Dr. Michael Asare', 'michael.asare@cpen208.com', '0200000003', 'Computer Engineering'),
+    ('Dr. Patricia Boateng', 'patricia.boateng@cpen208.com', '0200000004', 'Computer Engineering'),
+    ('Dr. Daniel Ofori', 'daniel.ofori@cpen208.com', '0200000005', 'Computer Engineering'),
+	 ('Dr. Gifty Osei', 'gifty.ps@cpen208.com', '0200000007', 'Computer Engineering'),
+    ('Dr. Peter Asiedu', 'peter.as@cpen208.com', '0200000007', 'Computer Engineering');
+	INSERT INTO school.teaching_assistants
+    (full_name, email, phone)
+VALUES
+    ('Kwesi Antwi', 'kwesi.antwi@cpen208.com', '0200000011'),
+    ('Ama Serwaa', 'ama.serwaa@cpen208.com', '0200000012'),
+    ('Kojo Mensah', 'kojo.mensah@cpen208.com', '0200000013'),
+    ('Esi Owusu', 'esi.owusu@cpen208.com', '0200000014'),
+    ('Yaw Asante', 'yaw.asante@cpen208.com', '0200000015');
+	INSERT INTO school.course_enrollments
+    (student_id, course_id, semester, academic_year, enrollment_date)
+SELECT
+    s.student_id,
+    c.course_id,
+    1,
+    '2025/2026',
+    DATE '2025-09-01'
+FROM school.students s
+CROSS JOIN school.courses c;
+
+INSERT INTO school.course_lecturers
+    (lecturer_id, course_id, semester, academic_year)
+VALUES
+    (1, 1, 1, '2025/2026'),
+    (2, 2, 1, '2025/2026'),
+    (3, 3, 1, '2025/2026'),
+    (4, 4, 1, '2025/2026'),
+    (5, 5, 1, '2025/2026'),
+    (6, 6, 1, '2025/2026'),
+    (7, 7, 1, '2025/2026');
+	INSERT INTO school.lecturer_ta_assignments
+    (lecturer_id, ta_id, course_id, semester, academic_year)
+VALUES
+    (1, 1, 1, 1, '2025/2026'),
+    (1, 2, 5, 1, '2025/2026'),
+
+    (2, 3, 2, 1, '2025/2026'),
+    (2, 4, 6, 1, '2025/2026'),
+
+    (3, 5, 3, 1, '2025/2026'),
+    (3, 1, 7, 1, '2025/2026'),
+
+    (4, 2, 4, 1, '2025/2026');
+    INSERT INTO school.student_fees
+    (student_id, fee_type, amount_due, academic_year, semester)
+SELECT
+    student_id,
+    'Tuition',
+    4000.00,
+    '2025/2026',
+    1
+FROM school.students;
+
+INSERT INTO school.student_fees
+    (student_id, fee_type, amount_due, academic_year, semester)
+SELECT
+    student_id,
+    'Academic/Administrative Fees',
+    1000.00,
+    '2025/2026',
+    1
+FROM school.students;
+INSERT INTO school.fee_payments
+    (student_id, amount, payment_date, payment_reference)
+SELECT
+    student_id,
+    CASE
+        WHEN row_number % 4 = 1 THEN 5000.00
+        WHEN row_number % 4 = 2 THEN 3000.00
+        WHEN row_number % 4 = 3 THEN 2500.00
+        ELSE 1500.00
+    END AS amount,
+    DATE '2025-09-15',
+    'PAY-' || student_id
+FROM (
+    SELECT
+        student_id,
+        ROW_NUMBER() OVER (ORDER BY student_id) AS row_number
+    FROM school.students
+) AS numbered_students;
+
+CREATE OR REPLACE FUNCTION school.get_outstanding_fees()
+RETURNS JSON
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    result JSON;
+BEGIN
+    SELECT json_agg(
+        json_build_object(
+            'student_id', s.student_id,
+            'student_name', s.full_name,
+            'total_fees', COALESCE(f.total_fees, 0),
+            'total_paid', COALESCE(p.total_paid, 0),
+            'outstanding', 
+                COALESCE(f.total_fees, 0)
+                - COALESCE(p.total_paid, 0)
+        )
+        ORDER BY s.student_id
+    )
+    INTO result
+    FROM school.students s
+
+    LEFT JOIN (
+        SELECT
+            student_id,
+            SUM(amount_due) AS total_fees
+        FROM school.student_fees
+        GROUP BY student_id
+    ) f
+        ON s.student_id = f.student_id
+
+    LEFT JOIN (
+        SELECT
+            student_id,
+            SUM(amount) AS total_paid
+        FROM school.fee_payments
+        GROUP BY student_id
+    ) p
+        ON s.student_id = p.student_id;
+
+    RETURN COALESCE(result, '[]'::JSON);
+END;
+$$; 
+SELECT school.get_outstanding_fees();
+
+SELECT current_schema();
+
+CREATE TABLE school.student_accounts (
+    account_id SERIAL PRIMARY KEY,
+    student_id VARCHAR(20) NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_student_account
+        FOREIGN KEY (student_id)
+        REFERENCES school.students(student_id)
+        ON DELETE CASCADE
+);
+
+SELECT
+    account_id,
+    student_id,
+    password_hash,
+    created_at
+FROM school.student_accounts
+ORDER BY account_id;
+
